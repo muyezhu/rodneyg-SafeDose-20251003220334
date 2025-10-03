@@ -1,5 +1,11 @@
 import { syringeOptions } from '../lib/utils';
 
+export const SAFE_VOLUME_WARNING_MESSAGE =
+  'Warning: This dose is outside of safe volume thresholds. Please verify vial concentration and protocol.';
+
+const MAX_SAFE_VOLUME_ML = 2;
+const MIN_SAFE_VOLUME_ML = 0.005;
+
 interface CalculateDoseParams {
   doseValue: number | null;
   concentration: number | null;
@@ -163,6 +169,15 @@ export function calculateDose({
 
     calculatedVolume = requiredVolume;
     console.log('[Calculate] Adjusted required volume (ml):', requiredVolume);
+  }
+
+  if (
+    calculatedVolume !== null &&
+    (calculatedVolume > MAX_SAFE_VOLUME_ML || calculatedVolume < MIN_SAFE_VOLUME_ML)
+  ) {
+    calculationError = SAFE_VOLUME_WARNING_MESSAGE;
+    console.log('[Calculate] Error: Volume outside safe thresholds', { calculatedVolume });
+    return { calculatedVolume: null, recommendedMarking, calculationError, calculatedConcentration };
   }
 
   // Validate that the total amount is sufficient for the required dose

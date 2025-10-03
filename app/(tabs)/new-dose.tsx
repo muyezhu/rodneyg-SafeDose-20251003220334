@@ -103,6 +103,7 @@ export default function NewDoseScreen() {
     concentration,
     setConcentration,
     calculatedVolume,
+    calculatedConcentration,
     setCalculatedVolume,
     recommendedMarking,
     setRecommendedMarking,
@@ -129,6 +130,7 @@ export default function NewDoseScreen() {
     handleStartOver,
     handleGoHome,
     handleCapture,
+    handleReenterVialData,
   } = doseCalculator;
 
   const [permission, requestPermission] = useCameraPermissions();
@@ -562,6 +564,7 @@ export default function NewDoseScreen() {
           setManualSyringe={setManualSyringe}
           doseValue={doseValue}
           calculatedVolume={calculatedVolume}
+          calculatedConcentration={calculatedConcentration}
           recommendedMarking={recommendedMarking}
           calculationError={calculationError}
           formError={formError}
@@ -582,6 +585,7 @@ export default function NewDoseScreen() {
           handleBack={handleBack}
           handleStartOver={handleStartOver}
           setScreenStep={handleSetScreenStep}
+          handleReenterVialData={handleReenterVialData}
         />
       )}
       <LimitModal

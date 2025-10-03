@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { ArrowRight } from 'lucide-react-native';
 import { isMobileWeb } from '../lib/utils';
@@ -56,6 +56,7 @@ interface ManualEntryScreenProps {
   setScreenStep: (step: 'intro' | 'scan' | 'manualEntry') => void;
   validateDoseInput?: (dose: string, unit: 'mg' | 'mcg' | 'units' | 'mL') => boolean;
   validateConcentrationInput?: (amount: string, unit: 'mg/ml' | 'mcg/ml' | 'units/ml') => boolean;
+  handleReenterVialData: () => void;
 }
 
 export default function ManualEntryScreen({
@@ -103,6 +104,7 @@ export default function ManualEntryScreen({
   setScreenStep,
   validateDoseInput,
   validateConcentrationInput,
+  handleReenterVialData,
 }: ManualEntryScreenProps) {
   // Validation functions for each step
   const isDoseStepValid = (): boolean => {
@@ -261,6 +263,7 @@ export default function ManualEntryScreen({
           handleStartOver={handleStartOver}
           setScreenStep={setScreenStep}
           isMobileWeb={isMobileWeb}
+          onReenterVialData={handleReenterVialData}
         />
       );
       progress = 1;

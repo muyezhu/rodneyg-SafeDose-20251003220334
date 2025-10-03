@@ -3,12 +3,13 @@ import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-nati
 import { CameraIcon, Plus, X, Info } from 'lucide-react-native';
 import SyringeIllustration from './SyringeIllustration';
 import { syringeOptions } from "../lib/utils";
+import { SAFE_VOLUME_WARNING_MESSAGE } from '../lib/doseUtils';
 
 type Props = {
   calculationError: string | null;
   recommendedMarking: string | null;
   doseValue: number | null;
-  unit: 'mg' | 'mcg' | 'units';
+  unit: 'mg' | 'mcg' | 'units' | 'mL';
   concentrationUnit?: 'mg/ml' | 'mcg/ml' | 'units/ml'; // Add concentrationUnit prop
   substanceName: string;
   manualSyringe: { type: 'Insulin' | 'Standard'; volume: string };
@@ -17,6 +18,7 @@ type Props = {
   handleStartOver: () => void;
   setScreenStep: (step: 'intro' | 'scan' | 'manualEntry') => void;
   isMobileWeb: boolean;
+  onReenterVialData?: () => void;
 };
 
 export default function FinalResultDisplay({
@@ -32,9 +34,10 @@ export default function FinalResultDisplay({
   handleStartOver,
   setScreenStep,
   isMobileWeb,
+  onReenterVialData,
 }: Props) {
-  console.log('[FinalResultDisplay] Rendering with:', { 
-    calculationError, 
+  console.log('[FinalResultDisplay] Rendering with:', {
+    calculationError,
     recommendedMarking,
     doseValue,
     unit,
@@ -43,21 +46,39 @@ export default function FinalResultDisplay({
     calculatedVolume,
     calculatedConcentration
   });
+
+  const additionalHelpText = calculationError
+    ? calculationError.includes('exceeds total amount')
+      ? 'Try reducing the dose amount or selecting a medication with a higher total amount.'
+      : calculationError.includes('exceeds what can be made')
+        ? 'Try selecting a medication with a higher concentration or total amount.'
+        : calculationError.includes('exceeds syringe capacity')
+          ? 'Try selecting a syringe with a larger capacity or reducing the dose amount.'
+          : null
+    : null;
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       {calculationError && !recommendedMarking && (
         <View style={[styles.instructionCard, { backgroundColor: '#FEE2E2', borderColor: '#F87171', flexDirection: 'column', alignItems: 'center' }]}>
           <X color="#f87171" size={24} style={{ marginBottom: 10 }} />
-          <Text style={styles.errorTitle}>Calculation Error</Text>
-          <Text style={styles.errorText}>{calculationError}</Text>
-          <Text style={styles.errorHelpText}>
-            {calculationError.includes('exceeds total amount') && 
-              'Try reducing the dose amount or selecting a medication with a higher total amount.'}
-            {calculationError.includes('exceeds what can be made') && 
-              'Try selecting a medication with a higher concentration or total amount.'}
-            {calculationError.includes('exceeds syringe capacity') && 
-              'Try selecting a syringe with a larger capacity or reducing the dose amount.'}
+          <Text style={styles.errorTitle}>
+            {calculationError === SAFE_VOLUME_WARNING_MESSAGE ? 'Safety Alert' : 'Calculation Error'}
           </Text>
+          <Text style={styles.errorText}>{calculationError}</Text>
+          {additionalHelpText && (
+            <Text style={styles.errorHelpText}>{additionalHelpText}</Text>
+          )}
+          {calculationError === SAFE_VOLUME_WARNING_MESSAGE && onReenterVialData && (
+            <TouchableOpacity
+              style={[styles.reenterButton, isMobileWeb && styles.reenterButtonMobile]}
+              onPress={onReenterVialData}
+              accessibilityRole="button"
+              accessibilityLabel="Re-enter vial information"
+            >
+              <Text style={styles.reenterButtonText}>Re-enter Vial Data</Text>
+            </TouchableOpacity>
+          )}
         </View>
       )}
       {!calculationError && !recommendedMarking && (
@@ -178,4 +199,7 @@ const styles = StyleSheet.create({
   errorTitle: { fontSize: 16, color: '#991B1B', textAlign: 'center', fontWeight: '600', marginVertical: 8 },
   errorText: { fontSize: 15, color: '#991B1B', textAlign: 'center', fontWeight: '500', marginLeft: 8, flexShrink: 1 },
   errorHelpText: { fontSize: 13, color: '#991B1B', textAlign: 'center', marginTop: 12, paddingVertical: 8, backgroundColor: 'rgba(248, 113, 113, 0.1)', paddingHorizontal: 12, borderRadius: 6, width: '90%', alignSelf: 'center' },
+  reenterButton: { marginTop: 16, backgroundColor: '#1E40AF', paddingVertical: 12, paddingHorizontal: 20, borderRadius: 8 },
+  reenterButtonMobile: { width: '90%' },
+  reenterButtonText: { color: '#fff', fontSize: 15, fontWeight: '600' },
 });

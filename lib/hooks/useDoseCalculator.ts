@@ -386,6 +386,21 @@ export default function useDoseCalculator({ checkUsageLimit }: UseDoseCalculator
     }
   }, [doseValue, concentration, manualSyringe, unit, totalAmount, concentrationUnit, solutionVolume, medicationInputType]);
 
+  const handleReenterVialData = useCallback(() => {
+    try {
+      console.log('[useDoseCalculator] Re-enter vial data requested');
+      setCalculationError(null);
+      setRecommendedMarking(null);
+      setCalculatedVolume(null);
+      setManualStep('medicationSource');
+      setScreenStep('manualEntry');
+      lastActionTimestamp.current = Date.now();
+    } catch (error) {
+      console.error('[useDoseCalculator] Error handling re-enter vial data:', error);
+      setManualStep('medicationSource');
+    }
+  }, []);
+
   const handleBack = useCallback(() => {
     try {
       if (manualStep === 'dose') setScreenStep('intro');
@@ -530,6 +545,7 @@ export default function useDoseCalculator({ checkUsageLimit }: UseDoseCalculator
     handleNextTotalAmountInput,
     handleNextReconstitution,
     handleCalculateFinal,
+    handleReenterVialData,
     handleBack,
     handleStartOver,
     handleGoHome,
