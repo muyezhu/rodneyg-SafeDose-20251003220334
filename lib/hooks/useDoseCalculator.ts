@@ -37,6 +37,7 @@ export default function useDoseCalculator({ checkUsageLimit }: UseDoseCalculator
   const [calculatedConcentration, setCalculatedConcentration] = useState<number | null>(null);
   const [recommendedMarking, setRecommendedMarking] = useState<string | null>(null);
   const [calculationError, setCalculationError] = useState<string | null>(null);
+  const [showVolumeWarning, setShowVolumeWarning] = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [substanceNameHint, setSubstanceNameHint] = useState<string | null>(null);
   const [concentrationHint, setConcentrationHint] = useState<string | null>(null);
@@ -103,6 +104,7 @@ export default function useDoseCalculator({ checkUsageLimit }: UseDoseCalculator
     setCalculatedConcentration(null);
     setRecommendedMarking(null);
     setCalculationError(null);
+    setShowVolumeWarning(false);
     setFormError(null);
     setSubstanceNameHint(null);
     setConcentrationHint(null);
@@ -373,9 +375,13 @@ export default function useDoseCalculator({ checkUsageLimit }: UseDoseCalculator
       setCalculationError(result.calculationError);
       setCalculatedConcentration(result.calculatedConcentration || null);
 
-      // Always navigate to finalResult screen regardless of calculation errors
-      // Previously only navigated if there was no error or a recommendedMarking was available
-      setManualStep('finalResult');
+      if (result.calculationError && result.calculationError.includes('safe volume thresholds')) {
+        setShowVolumeWarning(true);
+      } else {
+        // Always navigate to finalResult screen regardless of calculation errors
+        // Previously only navigated if there was no error or a recommendedMarking was available
+        setManualStep('finalResult');
+      }
       console.log('[useDoseCalculator] Set manualStep to finalResult');
     } catch (error) {
       console.error('[useDoseCalculator] Error in handleCalculateFinal:', error);
@@ -513,6 +519,8 @@ export default function useDoseCalculator({ checkUsageLimit }: UseDoseCalculator
     setRecommendedMarking,
     calculationError,
     setCalculationError,
+    showVolumeWarning,
+    setShowVolumeWarning,
     formError,
     setFormError,
     substanceNameHint,

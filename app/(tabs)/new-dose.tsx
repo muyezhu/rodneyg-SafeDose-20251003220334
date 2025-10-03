@@ -8,6 +8,7 @@ import { isMobileWeb, insulinVolumes, standardVolumes } from '../../lib/utils';
 import IntroScreen from '../../components/IntroScreen';
 import ScanScreen from '../../components/ScanScreen';
 import ManualEntryScreen from '../../components/ManualEntryScreen';
+import VolumeWarningModal from '../../components/VolumeWarningModal';
 import LimitModal from '../../components/LimitModal';
 import useDoseCalculator from '../../lib/hooks/useDoseCalculator';
 import { useUsageTracking } from '../../lib/hooks/useUsageTracking';
@@ -108,6 +109,8 @@ export default function NewDoseScreen() {
     setRecommendedMarking,
     calculationError,
     setCalculationError,
+    showVolumeWarning,
+    setShowVolumeWarning,
     formError,
     setFormError,
     substanceNameHint,
@@ -129,7 +132,18 @@ export default function NewDoseScreen() {
     handleStartOver,
     handleGoHome,
     handleCapture,
+    showVolumeWarning,
+    setShowVolumeWarning,
   } = doseCalculator;
+
+  const handleVolumeWarningClose = () => {
+    setShowVolumeWarning(false);
+  };
+
+  const handleVolumeWarningConfirm = () => {
+    setShowVolumeWarning(false);
+    setManualStep('concentrationInput');
+  };
 
   const [permission, requestPermission] = useCameraPermissions();
   const [permissionStatus, setPermissionStatus] = useState<'undetermined' | 'granted' | 'denied'>('undetermined');
@@ -584,6 +598,11 @@ export default function NewDoseScreen() {
           setScreenStep={handleSetScreenStep}
         />
       )}
+      <VolumeWarningModal
+        visible={showVolumeWarning}
+        onClose={handleVolumeWarningClose}
+        onConfirm={handleVolumeWarningConfirm}
+      />
       <LimitModal
         visible={showLimitModal}
         isAnonymous={user?.isAnonymous ?? true}

@@ -201,6 +201,13 @@ export function calculateDose({
     return { calculatedVolume, recommendedMarking, calculationError, calculatedConcentration };
   }
 
+  // Validate dose volume thresholds
+  if (calculatedVolume < 0.005 || calculatedVolume > 2) {
+    calculationError = 'Warning: This dose is outside of safe volume thresholds. Please verify vial concentration and protocol.';
+    console.log('[Calculate] Error: Dose outside of safe volume thresholds');
+    return { calculatedVolume, recommendedMarking, calculationError, calculatedConcentration };
+  }
+
   const markings = markingsString.split(',').map(m => parseFloat(m));
   const markingScaleValue = manualSyringe.type === 'Insulin' ? calculatedVolume * 100 : calculatedVolume;
   console.log('[Calculate] Marking scale value:', markingScaleValue);
