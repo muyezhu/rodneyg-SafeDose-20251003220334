@@ -43,6 +43,7 @@ export default function useDoseCalculator({ checkUsageLimit }: UseDoseCalculator
   const [totalAmountHint, setTotalAmountHint] = useState<string | null>(null);
   const [syringeHint, setSyringeHint] = useState<string | null>(null);
   const [stateHealth, setStateHealth] = useState<'healthy' | 'recovering'>('healthy');
+  const [isUnsafeVolume, setIsUnsafeVolume] = useState<boolean>(false);
 
   // Validate dose input
   const validateDoseInput = useCallback((doseValue: string, doseUnit: 'mg' | 'mcg' | 'units' | 'mL'): boolean => {
@@ -110,6 +111,7 @@ export default function useDoseCalculator({ checkUsageLimit }: UseDoseCalculator
     setSyringeHint(null);
     setManualStep(startStep);
     setStateHealth('healthy');
+    setIsUnsafeVolume(false);
 
     if (!isInitialized.current) {
       isInitialized.current = true;
@@ -372,6 +374,7 @@ export default function useDoseCalculator({ checkUsageLimit }: UseDoseCalculator
       setRecommendedMarking(result.recommendedMarking);
       setCalculationError(result.calculationError);
       setCalculatedConcentration(result.calculatedConcentration || null);
+      setIsUnsafeVolume(result.isUnsafeVolume || false);
 
       // Always navigate to finalResult screen regardless of calculation errors
       // Previously only navigated if there was no error or a recommendedMarking was available
@@ -421,6 +424,25 @@ export default function useDoseCalculator({ checkUsageLimit }: UseDoseCalculator
     setScreenStep('intro');
     resetFullForm('dose');
   }, [resetFullForm]);
+
+  // Function to re-enter vial data when volume is unsafe
+  const handleReEnterVialData = useCallback(() => {
+    // Reset calculation results but keep dose information
+    setCalculatedVolume(null);
+    setRecommendedMarking(null);
+    setCalculationError(null);
+    setCalculatedConcentration(null);
+    setIsUnsafeVolume(false);
+    
+    // Go back to medication source step to re-enter vial data
+    setManualStep('medicationSource');
+    
+    // Clear the medication data to allow re-entry
+    setConcentrationAmount('');
+    setTotalAmount('');
+    setSolutionVolume('');
+    setConcentration(null);
+  }, []);
 
   const handleCapture = useCallback(async () => {
     try {
@@ -537,5 +559,8 @@ export default function useDoseCalculator({ checkUsageLimit }: UseDoseCalculator
     stateHealth,
     validateDoseInput,
     validateConcentrationInput,
+    isUnsafeVolume,
+    setIsUnsafeVolume,
+    handleReEnterVialData,
   };
 }

@@ -46,17 +46,33 @@ export default function FinalResultDisplay({
   return (
     <ScrollView contentContainerStyle={styles.container}>
       {calculationError && !recommendedMarking && (
-        <View style={[styles.instructionCard, { backgroundColor: '#FEE2E2', borderColor: '#F87171', flexDirection: 'column', alignItems: 'center' }]}>
-          <X color="#f87171" size={24} style={{ marginBottom: 10 }} />
-          <Text style={styles.errorTitle}>Calculation Error</Text>
-          <Text style={styles.errorText}>{calculationError}</Text>
-          <Text style={styles.errorHelpText}>
+        <View style={[styles.instructionCard, { 
+          backgroundColor: calculationError.includes('outside of safe volume thresholds') ? '#DC2626' : '#FEE2E2', 
+          borderColor: calculationError.includes('outside of safe volume thresholds') ? '#991B1B' : '#F87171', 
+          flexDirection: 'column', 
+          alignItems: 'center' 
+        }]}>
+          <X color={calculationError.includes('outside of safe volume thresholds') ? "#FFFFFF" : "#f87171"} size={24} style={{ marginBottom: 10 }} />
+          <Text style={[styles.errorTitle, calculationError.includes('outside of safe volume thresholds') && { color: '#FFFFFF' }]}>
+            {calculationError.includes('outside of safe volume thresholds') ? '⚠️ UNSAFE DOSE VOLUME' : 'Calculation Error'}
+          </Text>
+          <Text style={[styles.errorText, calculationError.includes('outside of safe volume thresholds') && { color: '#FFFFFF' }]}>
+            {calculationError}
+          </Text>
+          {calculatedVolume !== null && calculationError.includes('outside of safe volume thresholds') && (
+            <Text style={[styles.errorText, { color: '#FFFFFF', marginTop: 10, fontSize: 18, fontWeight: 'bold' }]}>
+              Calculated Volume: {calculatedVolume.toFixed(4)} mL
+            </Text>
+          )}
+          <Text style={[styles.errorHelpText, calculationError.includes('outside of safe volume thresholds') && { backgroundColor: 'rgba(255,255,255,0.2)', color: '#FFFFFF' }]}>
             {calculationError.includes('exceeds total amount') && 
               'Try reducing the dose amount or selecting a medication with a higher total amount.'}
             {calculationError.includes('exceeds what can be made') && 
               'Try selecting a medication with a higher concentration or total amount.'}
             {calculationError.includes('exceeds syringe capacity') && 
               'Try selecting a syringe with a larger capacity or reducing the dose amount.'}
+            {calculationError.includes('outside of safe volume thresholds') && 
+              '⚠️ DO NOT PROCEED with this dose. Re-enter vial data or consult a healthcare professional immediately.'}
           </Text>
         </View>
       )}

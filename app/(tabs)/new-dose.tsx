@@ -9,6 +9,7 @@ import IntroScreen from '../../components/IntroScreen';
 import ScanScreen from '../../components/ScanScreen';
 import ManualEntryScreen from '../../components/ManualEntryScreen';
 import LimitModal from '../../components/LimitModal';
+import UnsafeVolumeModal from '../../components/UnsafeVolumeModal';
 import useDoseCalculator from '../../lib/hooks/useDoseCalculator';
 import { useUsageTracking } from '../../lib/hooks/useUsageTracking';
 import { useAuth } from '../../contexts/AuthContext';
@@ -129,6 +130,9 @@ export default function NewDoseScreen() {
     handleStartOver,
     handleGoHome,
     handleCapture,
+    isUnsafeVolume,
+    setIsUnsafeVolume,
+    handleReEnterVialData,
   } = doseCalculator;
 
   const [permission, requestPermission] = useCameraPermissions();
@@ -589,6 +593,13 @@ export default function NewDoseScreen() {
         isAnonymous={user?.isAnonymous ?? true}
         isPremium={usageData.plan !== 'free'}
         onClose={() => setShowLimitModal(false)}
+      />
+      <UnsafeVolumeModal
+        visible={isUnsafeVolume && manualStep === 'finalResult'}
+        calculatedVolume={calculatedVolume}
+        onReEnterData={handleReEnterVialData}
+        onClose={() => setIsUnsafeVolume(false)}
+        errorMessage={calculationError}
       />
       {isProcessing && (
         <View style={styles.loadingOverlay}>
